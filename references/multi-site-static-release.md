@@ -95,6 +95,7 @@ bash scripts/verify-sync.sh          # 期望 ALL CHECKS PASSED
 ## 6. 每次都会遇到的坑
 
 - 改了 HTML / CSS / JS / 图片后必须先跑 `prepare-release`，否则 CI 报 `Stale immutable resource URLs`。
+- **已经推上去、CI 才红**：本地跑 `node scripts/prepare-release.mjs`，把它改动的指纹与日期作为一个新提交追加到同一分支，再推一次。不要 force 改写已推送的历史，也不要手改 `?v=`。
 - sitemap 的 `lastmod` 断言「等于最后一次改动页面的提交日期」：提交前该测试必红、提交后自动通过——不要为它改脚本（案例 42）。
 - **CDN 会把不带指纹的 URL 缓存成旧版**。核验线上是否生效，要取 HTML 里的指纹 URL 再拉资源。回退改动后也要重跑 `prepare-release`（HTML 变回旧版会改变指纹与日期）。
 - **体积预算用脚本断言**（如按需影片 ≤ 10 MB）：换更大的素材前先决定抬预算还是压素材，并同步 README。预算脚本要能识别「文件不存在」——否则打印「✓ 0 KB」然后通过。

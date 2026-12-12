@@ -98,7 +98,13 @@ curl -s -o /dev/null -w '%{http_code}\n' https://example.com/<app>/api/admin/nav
 - [ ] 依赖锁精确版本。有安全公告的依赖逐个判断**可达性**（需要的功能没启用 ≠ 可达；但要留下判断记录），再决定升级、覆盖还是移除。
 - [ ] 零引用的依赖直接删——它往往是某条高危公告进入依赖树的唯一路径。
 - [ ] GitHub 仓库设置：Dependabot 安全更新、密钥推送保护**都开**；有 `dependabot.yml`（依赖 + github-actions）。
-- [ ] 读告警时注意：**告警数 ≠ 公告数**，同一公告会在每个清单文件各报一次。
+- [ ] 读告警时注意：**告警数 ≠ 公告数**，同一公告会在每个清单文件各报一次。先按公告去重再判断：
+
+  ```bash
+  gh api "repos/<owner>/<repo>/dependabot/alerts?state=open&per_page=100" \
+    --jq '.[] | "\(.security_advisory.cve_id // .security_advisory.ghsa_id)  \(.dependency.package.name)  fix=\(.security_vulnerability.first_patched_version.identifier // "none")"' \
+    | sort -u
+  ```
 - [ ] CI：动作钉到提交 SHA；`permissions` 最小化（通常 `contents: read`）；不用 `pull_request_target`；`persist-credentials: false`；需要写权限的 job 单独说明理由。
 - [ ] 三方库（前端子集等）有来源、版本与 sha256 清单，CI 校验。
 

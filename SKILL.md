@@ -419,9 +419,13 @@ df -h /
 
 ### 5.9 SSH 不可用时
 
-- **22 端口不通 ≠ 防火墙**：IO 饱和时 sshd 连 banner 都发不出。排查顺序：先读 `/proc/pressure/io` 与 load，再看 fail2ban / 安全组。
-- `~/.ssh/config` 里指向已下线机器的 `ProxyCommand` / `ProxyJump`，会让所有到某主机的连接表现为 banner 超时——先看 config，再怀疑网络。
-- 平时验证一遍**带外通道**：云平台的「运行命令」（走 VM 代理，不依赖 22）、另一台能连的节点做跳板、沙箱平台的 exec API。
+22 端口不通，按这个顺序排查：
+
+1. **先读 `/proc/pressure/io` 与 load**：IO 饱和时 sshd 连 banner 都发不出——这不是防火墙。
+2. **再看本机 `~/.ssh/config`**：指向已下线机器的 `ProxyCommand` / `ProxyJump`，会让所有到某主机的连接表现为 banner 超时。
+3. **最后才看 fail2ban / 安全组**。
+
+连不上时走**带外通道**，平时就验证一遍：云平台的「运行命令」（走 VM 代理，不依赖 22）、另一台能连的节点做跳板、沙箱平台的 exec API。
 
 ---
 
